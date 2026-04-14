@@ -53,6 +53,7 @@ Last updated: ${modernReport.generatedAt.slice(0, 10)}
 | Detector | Legacy plugin | New plugin | Notes |
 | --- | --- | --- | --- |
 | Sannysoft | Key stealth rows pass | Key stealth rows pass | Both runs show \`webdriver missing\`, \`chrome present\`, \`plugins=3\`, \`PluginArray passed\`. |
+| Rebrowser bot detector | ${formatRebrowser(legacyById.rebrowser)} | ${formatRebrowser(modernById.rebrowser)} | Focuses on Playwright/Puppeteer automation leaks like \`navigator.webdriver\`, default viewport, and UA-CH hints. |
 | AreYouHeadless | ${legacyById.areyouheadless.headline} | ${modernById.areyouheadless.headline} | This was the main fresh-Playwright blocker and is now fixed. |
 | CreepJS headless score | ${legacyById.creepjs.headlessLine} | ${modernById.creepjs.headlessLine} | New stack is still weaker here. |
 | CreepJS stealth line | ${legacyById.creepjs.stealthLine} | ${modernById.creepjs.stealthLine} | Same displayed stealth line in both runs. |
@@ -70,11 +71,22 @@ Last updated: ${modernReport.generatedAt.slice(0, 10)}
 | WebGL Vendor | \`${legacyRows['WebGL Vendor']}\` | \`${modernRows['WebGL Vendor']}\` |
 | WebGL Renderer | \`${legacyRows['WebGL Renderer']}\` | \`${modernRows['WebGL Renderer']}\` |
 
+## Rebrowser Key Rows
+
+| Check | Legacy plugin | New plugin |
+| --- | --- | --- |
+| runtimeEnableLeak | ${formatRebrowserKey(legacyById.rebrowser, 'runtimeEnableLeak')} | ${formatRebrowserKey(modernById.rebrowser, 'runtimeEnableLeak')} |
+| navigatorWebdriver | ${formatRebrowserKey(legacyById.rebrowser, 'navigatorWebdriver')} | ${formatRebrowserKey(modernById.rebrowser, 'navigatorWebdriver')} |
+| viewport | ${formatRebrowserKey(legacyById.rebrowser, 'viewport')} | ${formatRebrowserKey(modernById.rebrowser, 'viewport')} |
+| pwInitScripts | ${formatRebrowserKey(legacyById.rebrowser, 'pwInitScripts')} | ${formatRebrowserKey(modernById.rebrowser, 'pwInitScripts')} |
+| useragent | ${formatRebrowserKey(legacyById.rebrowser, 'useragent')} | ${formatRebrowserKey(modernById.rebrowser, 'useragent')} |
+
 ## Notes
 
 | Topic | Status |
 | --- | --- |
 | Practical parity on Sannysoft key rows | Reached |
+| Rebrowser benchmark coverage | Integrated |
 | Practical parity on AreYouHeadless | Reached |
 | Practical parity on CreepJS | Not yet |
 | Biggest remaining gap | CreepJS headless score on newer Chromium runtime |
@@ -96,4 +108,22 @@ function findLatestReport(baseDir) {
 
 function toRelative(filePath) {
   return path.relative(rootDir, filePath)
+}
+
+function formatRebrowser(detector) {
+  if (!detector?.ok) {
+    return detector?.error ?? 'error'
+  }
+  return `${detector.redCount} red / ${detector.greenCount} green / ${detector.neutralCount} neutral`
+}
+
+function formatRebrowserKey(detector, key) {
+  if (!detector?.ok) {
+    return 'error'
+  }
+  const test = detector.keyTests?.[key]
+  if (!test) {
+    return 'not triggered'
+  }
+  return `\`${test.statusKind} ${test.testId}\``
 }

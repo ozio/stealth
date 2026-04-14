@@ -22,7 +22,8 @@
     "detectors": "npm run build && node scripts/run-detectors.mjs && npm run comparison:update",
     "detectors:headed": "npm run build && DETECTOR_HEADLESS=false node scripts/run-detectors.mjs && npm run comparison:update",
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "verify": "npm test && npm run detectors && npm run compare:legacy"
   },
   "keywords": [
     "playwright",

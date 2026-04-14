@@ -39,6 +39,95 @@ const detectors = [
     }
   },
   {
+    id: 'rebrowser',
+    url: 'https://bot-detector.rebrowser.net/',
+    waitMs: 2_000,
+    prepare: async page => {
+      await page.evaluate(() => {
+        try {
+          window.dummyFn?.()
+        } catch {}
+        try {
+          document.getElementById('detections-json')
+        } catch {}
+        try {
+          document.getElementsByClassName('div')
+        } catch {}
+      })
+    },
+    evaluate: async page => {
+      return page.evaluate(() => {
+        const classifyRebrowserStatus = name => {
+          if (name.includes('🟢')) {
+            return 'green'
+          }
+          if (name.includes('🔴')) {
+            return 'red'
+          }
+          if (name.includes('⚪')) {
+            return 'neutral'
+          }
+          return 'unknown'
+        }
+
+        const rows = Array.from(document.querySelectorAll('tr'))
+          .map(row =>
+            Array.from(row.querySelectorAll('td,th')).map(
+              cell => cell.textContent?.trim() ?? ''
+            )
+          )
+          .filter(row => row.length >= 3)
+
+        const tests = rows.slice(1).map(([name, timeSinceLoad, notes]) => {
+          const statusKind = classifyRebrowserStatus(name)
+          const statusIcon = statusKind === 'green'
+            ? '🟢'
+            : statusKind === 'red'
+              ? '🔴'
+              : statusKind === 'neutral'
+                ? '⚪️'
+                : '?'
+          const testId = name.replace(/^[^\p{L}\p{N}_]+/u, '')
+          return {
+            statusKind,
+            statusIcon,
+            testId,
+            timeSinceLoad,
+            notes
+          }
+        })
+
+        const red = tests.filter(test => test.statusKind === 'red')
+        const green = tests.filter(test => test.statusKind === 'green')
+        const neutral = tests.filter(test => test.statusKind === 'neutral')
+
+        const keyTests = Object.fromEntries(
+          [
+            'runtimeEnableLeak',
+            'navigatorWebdriver',
+            'viewport',
+            'pwInitScripts',
+            'useragent'
+          ].map(testId => [
+            testId,
+            tests.find(test => test.testId === testId) ?? null
+          ])
+        )
+
+        return {
+          title: document.title,
+          tests,
+          redCount: red.length,
+          greenCount: green.length,
+          neutralCount: neutral.length,
+          headline: `${red.length} red / ${green.length} green / ${neutral.length} neutral`,
+          keyTests,
+          bodySnippet: document.body.innerText.slice(0, 3000)
+        }
+      })
+    }
+  },
+  {
     id: 'creepjs',
     url: 'https://abrahamjuliot.github.io/creepjs/',
     waitMs: 7_000,
@@ -157,6 +246,8 @@ for (const headless of headlessModes) {
                 timeout: 60_000
               })
               await page.waitForTimeout(detector.waitMs)
+              await detector.prepare?.(page)
+              await page.waitForTimeout(250)
               const screenshotPath = path.join(detectorDir, 'page.png')
               await page.screenshot({ path: screenshotPath, fullPage: true })
               result = {

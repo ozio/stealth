@@ -2,7 +2,7 @@
 
 Last updated: 2026-04-14
 
-Latest report: `artifacts/compare-legacy/2026-04-14T14-37-43-473Z/report.json`
+Latest report: `artifacts/compare-legacy/2026-04-14T14-46-15-501Z/report.json`
 
 ## Highlights
 

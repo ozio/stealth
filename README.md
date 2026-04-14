@@ -10,6 +10,14 @@ Modern stealth plugin support for current `playwright`, ported from the legacy `
 - `benchmarks/`: legacy stack comparison harness.
 - `docs/`: checked-in benchmark summaries.
 
+## Ongoing Research
+
+This repo is also set up for repeated stealth research runs, not just one-off fixes.
+
+- `docs/research-loop.md`: the default agent workflow for hypothesis-driven runs.
+- `docs/hypotheses.md`: the active queue and compact experiment log.
+- `docs/benchmark-radar.md`: what we already measure and what should be added next.
+
 ## Install
 
 ```bash
@@ -76,6 +84,12 @@ Quick local regression suite:
 npm test
 ```
 
+Full verification loop:
+
+```bash
+npm run verify
+```
+
 External detector run with screenshots and JSON report:
 
 ```bash
@@ -97,6 +111,7 @@ node scripts/run-detectors.mjs
 Current baseline from this repo:
 
 - `bot.sannysoft.com`: key stealth rows pass.
+- `rebrowser-bot-detector`: improves from `5 red / 4 green / 1 neutral` in vanilla Playwright to `3 red / 6 green / 1 neutral` with stealth; remaining red checks are currently `sourceUrlLeak`, `mainWorldExecution`, and `viewport`.
 - `creepjs`: improves from `94% like headless` to `56% like headless`; `stealth` is back to `100%`, but the headless score is still worse than the legacy stack.
 - `areyouheadless`: reports `You are not Chrome headless`.
 
