@@ -111,7 +111,7 @@ node scripts/run-detectors.mjs
 Current baseline from this repo:
 
 - `bot.sannysoft.com`: key stealth rows pass.
-- `rebrowser-bot-detector`: improves from `5 red / 4 green / 1 neutral` in vanilla Playwright to `3 red / 6 green / 1 neutral` with stealth; remaining red checks are currently `sourceUrlLeak`, `mainWorldExecution`, and `viewport`.
+- `rebrowser-bot-detector`: improves from `5 red / 4 green / 1 neutral` in vanilla Playwright to `2 red / 7 green / 1 neutral` with stealth; remaining red checks are currently `sourceUrlLeak` and `mainWorldExecution`.
 - `creepjs`: improves from `94% like headless` to `56% like headless`; `stealth` is back to `100%`, but the headless score is still worse than the legacy stack.
 - `areyouheadless`: reports `You are not Chrome headless`.
 

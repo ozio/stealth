@@ -13,6 +13,8 @@ Use this file as the queue for future agent runs and as a compact experiment log
 | H-005 | queued | Add Device & Browser Info fingerprint bot test as another detector. | New detector report lands in `artifacts/detectors` and can distinguish vanilla vs stealth. | `npm run detectors` |
 | H-006 | queued | Add Pixelscan as a broader consistency check for bot, fingerprint, and proxy leaks. | New detector report lands in `artifacts/detectors` with stable machine-readable output. | `npm run detectors` |
 | H-007 | queued | Add a proxy-backed external benchmark lane for Cloudflare/DataDome-style targets. | A reproducible benchmark plan exists beyond pure fingerprint pages. | manual research + scoped harness |
+| H-008 | queued | Reduce `rebrowser` `sourceUrlLeak` without breaking the existing Playwright wrapper ergonomics. | `rebrowser` drops from `2 red` to `1 red` or better while `AreYouHeadless` and `CreepJS` stay stable. | `npm run detectors` |
+| H-009 | queued | Explore isolated-world execution for `rebrowser` `mainWorldExecution` without breaking normal page APIs. | `rebrowser` `mainWorldExecution` turns green or becomes opt-in with a clear tradeoff. | research + prototype |
 
 ## Experiment Template
 

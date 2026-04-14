@@ -7,14 +7,14 @@ Last updated: 2026-04-14
 | Stack | Core versions | Detector report |
 | --- | --- | --- |
 | Legacy `playwright-extra` + `puppeteer-extra-plugin-stealth` | `playwright@1.49.1`, `playwright-extra@4.3.6`, `puppeteer-extra-plugin-stealth@2.11.2` | `artifacts/legacy-detectors/2026-04-14T14-54-05-100Z/report.json` |
-| New `playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-14T14-54-29-870Z/report.json` |
+| New `playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-14T15-12-46-016Z/report.json` |
 
 ## Detector Results
 
 | Detector | Legacy plugin | New plugin | Notes |
 | --- | --- | --- | --- |
 | Sannysoft | Key stealth rows pass | Key stealth rows pass | Both runs show `webdriver missing`, `chrome present`, `plugins=3`, `PluginArray passed`. |
-| Rebrowser bot detector | 6 red / 3 green / 1 neutral | 3 red / 6 green / 1 neutral | Focuses on Playwright/Puppeteer automation leaks like `navigator.webdriver`, default viewport, and UA-CH hints. |
+| Rebrowser bot detector | 6 red / 3 green / 1 neutral | 2 red / 7 green / 1 neutral | Focuses on Playwright/Puppeteer automation leaks like `navigator.webdriver`, default viewport, and UA-CH hints. |
 | AreYouHeadless | You are not Chrome headless | You are not Chrome headless | This was the main fresh-Playwright blocker and is now fixed. |
 | CreepJS headless score | 50% like headless: fd55fadd | 56% like headless: 9b9422a0 | New stack is still weaker here. |
 | CreepJS stealth line | 100% stealth: 25df384c | 100% stealth: 25df384c | Same displayed stealth line in both runs. |
@@ -38,7 +38,7 @@ Last updated: 2026-04-14
 | --- | --- | --- |
 | runtimeEnableLeak | `red runtimeEnableLeak` | `green runtimeEnableLeak` |
 | navigatorWebdriver | `green navigatorWebdriver` | `green navigatorWebdriver` |
-| viewport | `red viewport` | `red viewport` |
+| viewport | `red viewport` | `green viewport` |
 | pwInitScripts | `red pwInitScripts` | `green pwInitScripts` |
 | useragent | `red useragent` | `green useragent` |
 

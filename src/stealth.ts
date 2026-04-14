@@ -84,6 +84,10 @@ export interface StealthEvasionOptions {
     vendor?: string
     renderer?: string
   }
+  'window.outerdimensions'?: {
+    width?: number
+    height?: number
+  }
 }
 
 export interface StealthPluginOptions {
@@ -1365,6 +1369,45 @@ const evasionHandlers: Record<StealthEvasionName, EvasionHandler> = {
     }
   },
   'window.outerdimensions': {
+    defaults: {
+      width: 1366,
+      height: 768
+    },
+    beforeLaunch(options, evasionOptions) {
+      if (options.headless === false) {
+        return
+      }
+
+      const width = normalizePositiveInteger(evasionOptions.width, 1366)
+      const height = normalizePositiveInteger(evasionOptions.height, 768)
+      const args = [...(options.args ?? [])]
+
+      if (args.some(arg => arg.startsWith('--window-size='))) {
+        return
+      }
+
+      return {
+        ...options,
+        args: [...args, `--window-size=${width},${height}`]
+      }
+    },
+    beforeContext(options, _browser, evasionOptions) {
+      if (options.viewport !== undefined) {
+        return
+      }
+
+      const width = normalizePositiveInteger(evasionOptions.width, 1366)
+      const height = normalizePositiveInteger(evasionOptions.height, 768)
+
+      return {
+        ...options,
+        viewport: null,
+        screen: options.screen ?? {
+          width,
+          height
+        }
+      }
+    },
     async onContextCreated(context) {
       await context.addInitScript(() => {
         try {
@@ -2680,4 +2723,12 @@ function normalizeHeaderRecord(
   return Object.fromEntries(
     Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value])
   )
+}
+
+function normalizePositiveInteger(value: unknown, fallback: number) {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return Math.floor(value)
+  }
+
+  return fallback
 }

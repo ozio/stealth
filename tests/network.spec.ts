@@ -215,7 +215,7 @@ test('browser.newPage path also receives stealth hooks', async () => {
   }
 })
 
-test('window.outerdimensions does not force the native window down to 800x600', async () => {
+test('window.outerdimensions moves headless Chromium off the default Playwright viewport', async () => {
   const browser = await addExtra(chromium).use(
     stealth({
       enabledEvasions: ['window.outerdimensions']
@@ -234,12 +234,48 @@ test('window.outerdimensions does not force the native window down to 800x600', 
       screenHeight: screen.height
     }))
 
-    expect(snapshot.innerWidth).toBe(1280)
-    expect(snapshot.innerHeight).toBe(720)
-    expect(snapshot.outerWidth).toBe(1280)
-    expect(snapshot.outerHeight).toBe(720)
-    expect(snapshot.screenWidth).toBe(1280)
-    expect(snapshot.screenHeight).toBe(720)
+    expect(snapshot.innerWidth).toBe(1366)
+    expect(snapshot.innerHeight).toBe(768)
+    expect(snapshot.outerWidth).toBe(1366)
+    expect(snapshot.outerHeight).toBe(768)
+    expect(snapshot.screenWidth).toBe(1366)
+    expect(snapshot.screenHeight).toBe(768)
+  } finally {
+    await browser.close()
+  }
+})
+
+test('window.outerdimensions respects explicit user viewport settings', async () => {
+  const browser = await addExtra(chromium).use(
+    stealth({
+      enabledEvasions: ['window.outerdimensions']
+    })
+  ).launch({ headless: true })
+
+  try {
+    const context = await browser.newContext({
+      viewport: {
+        width: 1440,
+        height: 900
+      },
+      screen: {
+        width: 1440,
+        height: 900
+      }
+    })
+    const page = await context.newPage()
+    await page.goto('data:text/html,<html><body>outer-explicit</body></html>')
+    const snapshot = await page.evaluate(() => ({
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      screenWidth: screen.width,
+      screenHeight: screen.height
+    }))
+
+    expect(snapshot.innerWidth).toBe(1440)
+    expect(snapshot.innerHeight).toBe(900)
+    expect(snapshot.screenWidth).toBe(1440)
+    expect(snapshot.screenHeight).toBe(900)
   } finally {
     await browser.close()
   }
