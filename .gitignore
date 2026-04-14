@@ -1,0 +1,41 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+benchmarks/legacy/node_modules/
+
+# Build output
+dist/
+*.tgz
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+.nyc_output/
+
+# Runtime logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Generated detector and comparison artifacts
+artifacts/
+legacy-check/artifacts/
+
+# Local scratch files
+.tmp-*.json
+
+# Local upstream clone used for reference work
+upstream-puppeteer-extra/

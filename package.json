@@ -1,0 +1,44 @@
+{
+  "name": "playwright-stealth",
+  "version": "0.1.0",
+  "description": "A modern stealth plugin for current Playwright.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "check": "tsc --noEmit",
+    "compare:legacy": "npm run build && node benchmarks/legacy/compare.mjs",
+    "comparison:update": "node scripts/update-bot-test-comparison.mjs",
+    "detectors": "npm run build && node scripts/run-detectors.mjs && npm run comparison:update",
+    "detectors:headed": "npm run build && DETECTOR_HEADLESS=false node scripts/run-detectors.mjs && npm run comparison:update",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "keywords": [
+    "playwright",
+    "stealth",
+    "automation",
+    "chromium"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "playwright": "^1.59.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^24.7.2",
+    "playwright": "^1.59.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}

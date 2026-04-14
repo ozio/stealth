@@ -1,0 +1,15 @@
+{
+  "name": "legacy-playwright-extra-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compare": "node compare.mjs",
+    "install:browsers": "playwright install chromium",
+    "detectors": "node run-detectors.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.49.1",
+    "playwright-extra": "4.3.6",
+    "puppeteer-extra-plugin-stealth": "2.11.2"
+  }
+}
