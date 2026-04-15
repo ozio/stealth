@@ -80,6 +80,46 @@ test('user-agent override updates headers and client hints on live requests', as
   }
 })
 
+test('default stealth page exposes modern fullVersionList brands', async () => {
+  const server = await startTestServer()
+  const browser = await addExtra(chromium).use(stealth()).launch({ headless: true })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${server.origin}/`, { waitUntil: 'domcontentloaded' })
+
+    const snapshot = await page.evaluate(async () => {
+      const uaData = (navigator as Navigator & {
+        userAgentData?: {
+          brands: Array<{ brand: string; version: string }>
+          getHighEntropyValues?: (
+            hints: string[]
+          ) => Promise<{ fullVersionList?: Array<{ brand: string; version: string }> }>
+        }
+      }).userAgentData
+
+      const entropy = uaData?.getHighEntropyValues
+        ? await uaData.getHighEntropyValues(['fullVersionList'])
+        : null
+
+      return {
+        brands: uaData?.brands ?? [],
+        fullVersionList: entropy?.fullVersionList ?? []
+      }
+    })
+
+    expect(
+      snapshot.fullVersionList.some(brand => brand.brand === 'Google Chrome')
+    ).toBe(true)
+    expect(
+      snapshot.fullVersionList.some(brand => brand.brand === 'HeadlessChrome')
+    ).toBe(false)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+})
+
 test('user-agent override fixes the very first document request headers', async () => {
   const server = await startTestServer()
   const browser = await addExtra(chromium).use(
@@ -230,6 +270,8 @@ test('window.outerdimensions moves headless Chromium off the default Playwright 
       innerHeight: window.innerHeight,
       outerWidth: window.outerWidth,
       outerHeight: window.outerHeight,
+      availHeight: screen.availHeight,
+      visualViewportHeight: window.visualViewport?.height ?? null,
       screenWidth: screen.width,
       screenHeight: screen.height
     }))
@@ -237,7 +279,8 @@ test('window.outerdimensions moves headless Chromium off the default Playwright 
     expect(snapshot.innerWidth).toBe(1366)
     expect(snapshot.innerHeight).toBe(768)
     expect(snapshot.outerWidth).toBe(1366)
-    expect(snapshot.outerHeight).toBe(768)
+    expect(snapshot.outerHeight).toBeGreaterThan(snapshot.innerHeight)
+    expect(snapshot.visualViewportHeight).toBe(snapshot.availHeight)
     expect(snapshot.screenWidth).toBe(1366)
     expect(snapshot.screenHeight).toBe(768)
   } finally {

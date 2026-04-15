@@ -42,7 +42,17 @@ Bad examples:
 ## Standard Verification Levels
 
 - Fast check: `npm test`
+- Script harness check: `npm run test:scripts`
 - External detector check: `npm run detectors`
+- Repeatability pass: `npm run benchmark:repeatability -- --count 3 --spacing back-to-back`
+- Run-family summary: `npm run benchmark:history -- --family <runFamily>`
+- External lane plan: `npm run benchmark:external -- --list --include-disabled`
+- External lane dry run: `npm run benchmark:external -- --dry-run --include-disabled`
+- External lane proxy edit: `npm run benchmark:external:proxy -- --server <url> --cohort <id>`
+- External lane target edit: `npm run benchmark:external:target -- --target <id> ...`
+- Strict target promotion: `npm run benchmark:external:target -- --target <id> ... --ready --strict`
+- External lane validation: `npm run benchmark:external:validate`
+- Strict target validation: `npm run benchmark:external:validate -- --target <id> --strict`
 - Full loop: `npm run verify`
 
 ## When To Add A New Benchmark
@@ -53,3 +63,16 @@ Add one when at least one of these is true:
 - It is commonly used by bot operators or antidetect browser users.
 - It exposes a regression that `Sannysoft`, `AreYouHeadless`, and `CreepJS` miss.
 - It helps separate browser-level stealth from IP or behavioral noise.
+
+## External Lane Notes
+
+- Use `npm run benchmark:external` only for opt-in proxy-backed targets, not for the default public detector route.
+- The runner prefers `scripts/external-benchmark-targets.local.json` when it exists, so real challenge targets can stay local and out of git.
+- `npm run benchmark:external:init` bootstraps both the local catalog and `.env.local` template when they are missing.
+- `npm run benchmark:external:proxy` updates `.env.local` without hand-editing env files.
+- `npm run benchmark:external:target` lets you update one local target without hand-editing JSON.
+- `.env.example` documents the `BENCHMARK_PROXY_*` variables for the external lane.
+- The checked-in example catalog is intentionally disabled until a run has owned or explicitly approved target URLs.
+- Live external runs reject disabled targets and `example.invalid` placeholders; use `--list` or `--dry-run` for planning against the example catalog.
+- `benchmark:external:validate` also checks runtime readiness, so a target that is structurally ready but still lacks proxy config or the expected proxy cohort shows up as not run-ready.
+- Treat external-lane results as a separate benchmark family because proxy health and challenge flakiness change the noise model.

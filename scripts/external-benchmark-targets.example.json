@@ -1,0 +1,40 @@
+{
+  "suiteVersion": "external-target-suite-v1",
+  "routeId": "external-target-suite-v1",
+  "targets": [
+    {
+      "id": "cloudflare-owned-lab",
+      "label": "Cloudflare owned lab",
+      "vendor": "cloudflare",
+      "url": "https://example.invalid/cloudflare-owned-lab",
+      "enabled": false,
+      "approvalStatus": "planned",
+      "owner": "replace-with-owner",
+      "proxyCohortId": "replace-with-proxy-cohort",
+      "requiresProxy": true,
+      "notes": "Replace with an owned or explicitly approved Cloudflare-managed route before running live.",
+      "tags": ["challenge", "owned-lab"],
+      "challengePatterns": [
+        { "id": "cloudflare", "pattern": "cloudflare|attention required" },
+        { "id": "captcha", "pattern": "captcha|verify you are human" }
+      ]
+    },
+    {
+      "id": "datadome-owned-lab",
+      "label": "DataDome owned lab",
+      "vendor": "datadome",
+      "url": "https://example.invalid/datadome-owned-lab",
+      "enabled": false,
+      "approvalStatus": "planned",
+      "owner": "replace-with-owner",
+      "proxyCohortId": "replace-with-proxy-cohort",
+      "requiresProxy": true,
+      "notes": "Replace with an owned or explicitly approved DataDome-style route before running live.",
+      "tags": ["challenge", "owned-lab"],
+      "challengePatterns": [
+        { "id": "datadome", "pattern": "datadome" },
+        { "id": "blocked", "pattern": "access denied|blocked" }
+      ]
+    }
+  ]
+}

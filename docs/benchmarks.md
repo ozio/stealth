@@ -1,22 +1,25 @@
 # Bot Test Comparison
 
-Last updated: 2026-04-14
+Last updated: 2026-04-15
 
 ## Stacks
 
 | Stack | Core versions | Detector report |
 | --- | --- | --- |
 | Legacy `playwright-extra` + `puppeteer-extra-plugin-stealth` | `playwright@1.49.1`, `playwright-extra@4.3.6`, `puppeteer-extra-plugin-stealth@2.11.2` | `artifacts/legacy-detectors/2026-04-14T14-54-05-100Z/report.json` |
-| New `playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-14T15-12-46-016Z/report.json` |
+| New `playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-15T05-54-30-206Z/2026-04-15T05-54-30-206Z/report.json` |
 
 ## Detector Results
 
 | Detector | Legacy plugin | New plugin | Notes |
 | --- | --- | --- | --- |
 | Sannysoft | Key stealth rows pass | Key stealth rows pass | Both runs show `webdriver missing`, `chrome present`, `plugins=3`, `PluginArray passed`. |
-| Rebrowser bot detector | 6 red / 3 green / 1 neutral | 2 red / 7 green / 1 neutral | Focuses on Playwright/Puppeteer automation leaks like `navigator.webdriver`, default viewport, and UA-CH hints. |
+| Rebrowser bot detector | 6 red / 3 green / 1 neutral | 0 red / 9 green / 1 neutral | Focuses on Playwright/Puppeteer automation leaks like `navigator.webdriver`, default viewport, and UA-CH hints. |
 | AreYouHeadless | You are not Chrome headless | You are not Chrome headless | This was the main fresh-Playwright blocker and is now fixed. |
-| CreepJS headless score | 50% like headless: fd55fadd | 56% like headless: 9b9422a0 | New stack is still weaker here. |
+| Device & Browser Info | not run | ✅ You are human! (0 signals) | Fingerprint-only bot test with explicit JSON flags for webdriver, CDP, iframe, worker, and client-hint inconsistencies. |
+| Pixelscan bot check | not run | You're Definitely a Human (0 signals) | Broader bot/fingerprint page with top-level verdict plus grouped `Navigator`, `Webdriver`, `CDP`, and `User Agent` sections. |
+| CreepJS headless line | 50% like headless: fd55fadd | 0% headless: 52defe05 | This is the stricter `X% headless` line when the artifact captured it. |
+| CreepJS like-headless line | 50% like headless: fd55fadd | 6% like headless: 628e22ee | This is the softer `X% like headless` pressure line that still moves on smaller surface tweaks. |
 | CreepJS stealth line | 100% stealth: 25df384c | 100% stealth: 25df384c | Same displayed stealth line in both runs. |
 
 ## Sannysoft Key Rows
@@ -49,5 +52,5 @@ Last updated: 2026-04-14
 | Practical parity on Sannysoft key rows | Reached |
 | Rebrowser benchmark coverage | Integrated |
 | Practical parity on AreYouHeadless | Reached |
-| Practical parity on CreepJS | Not yet |
-| Biggest remaining gap | CreepJS headless score on newer Chromium runtime |
+| Practical parity on CreepJS | New stack now leads on the current public-detector route |
+| Biggest remaining gap | Public detector route is green aside from the final safe Rebrowser neutral |

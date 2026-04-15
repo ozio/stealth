@@ -108,11 +108,67 @@ DETECTOR_PERSISTENT=false,true \
 node scripts/run-detectors.mjs
 ```
 
+Opt-in external challenge lane bootstrap:
+
+```bash
+npm run benchmark:external:init
+```
+
+That bootstrap now creates both `scripts/external-benchmark-targets.local.json` and `.env.local` if they do not already exist.
+
+Planning the external lane with the local catalog:
+
+```bash
+npm run benchmark:external:proxy -- --server http://127.0.0.1:8080 --cohort proxy-cohort-a
+npm run benchmark:external -- --list --include-disabled
+npm run benchmark:external -- --dry-run --include-disabled
+npm run benchmark:external:validate
+npm run benchmark:external:validate -- --target cloudflare-owned-lab --strict
+```
+
+Updating one local target without hand-editing JSON:
+
+```bash
+npm run benchmark:external:target -- \
+  --target cloudflare-owned-lab \
+  --url https://example.com/owned-route \
+  --enable true \
+  --approval approved \
+  --owner team-stealth \
+  --proxy-cohort proxy-cohort-a
+```
+
+Promoting one target to live-ready and failing fast if anything is still missing:
+
+```bash
+npm run benchmark:external:target -- \
+  --target cloudflare-owned-lab \
+  --url https://owned-or-approved.example \
+  --owner team-stealth \
+  --proxy-cohort proxy-cohort-a \
+  --ready \
+  --strict
+```
+
+First live external run, after replacing local placeholder URLs with owned or approved targets:
+
+```bash
+BENCHMARK_PROXY_SERVER=http://127.0.0.1:8080 \
+BENCHMARK_PROXY_USERNAME=my-user \
+BENCHMARK_PROXY_PASSWORD=my-pass \
+BENCHMARK_PROXY_COHORT=proxy-cohort-a \
+npm run benchmark:external -- --target cloudflare-owned-lab
+```
+
+The runner prefers `scripts/external-benchmark-targets.local.json` when it exists and refuses live runs against disabled or placeholder `example.invalid` targets.
+The checked-in `.env.example` shows the proxy variable names used by the external lane.
+`benchmark:external:validate` now also tells you whether the current proxy config and proxy cohort make any live-ready target actually runnable.
+
 Current baseline from this repo:
 
 - `bot.sannysoft.com`: key stealth rows pass.
-- `rebrowser-bot-detector`: improves from `5 red / 4 green / 1 neutral` in vanilla Playwright to `2 red / 7 green / 1 neutral` with stealth; remaining red checks are currently `sourceUrlLeak` and `mainWorldExecution`.
-- `creepjs`: improves from `94% like headless` to `56% like headless`; `stealth` is back to `100%`, but the headless score is still worse than the legacy stack.
+- `rebrowser-bot-detector`: improves from `5 red / 4 green / 1 neutral` in vanilla Playwright to `0 red / 9 green / 1 neutral` with stealth; the only remaining neutral is the safe `mainWorldExecution` path.
+- `creepjs`: now reports `0% headless`, `6% like headless`, and `100% stealth` on the current public-detector route.
 - `areyouheadless`: reports `You are not Chrome headless`.
 
 Legacy parity notes are tracked in `docs/legacy-parity.md`.

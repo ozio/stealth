@@ -36,6 +36,10 @@ legacy-check/artifacts/
 
 # Local scratch files
 .tmp-*.json
+scripts/external-benchmark-targets.local.json
 
 # Local upstream clone used for reference work
 upstream-puppeteer-extra/
+
+# IDE
+.idea

@@ -6,7 +6,7 @@ const modernReportsDir = path.join(rootDir, 'artifacts', 'detectors')
 const legacyReportsDir = path.join(rootDir, 'artifacts', 'legacy-detectors')
 const outputPath = path.join(rootDir, 'docs', 'benchmarks.md')
 
-const modernReportPath = findLatestReport(modernReportsDir)
+const modernReportPath = findLatestModernReport(modernReportsDir)
 const legacyReportPath = findLatestReport(legacyReportsDir)
 
 if (!modernReportPath || !legacyReportPath) {
@@ -55,7 +55,10 @@ Last updated: ${modernReport.generatedAt.slice(0, 10)}
 | Sannysoft | Key stealth rows pass | Key stealth rows pass | Both runs show \`webdriver missing\`, \`chrome present\`, \`plugins=3\`, \`PluginArray passed\`. |
 | Rebrowser bot detector | ${formatRebrowser(legacyById.rebrowser)} | ${formatRebrowser(modernById.rebrowser)} | Focuses on Playwright/Puppeteer automation leaks like \`navigator.webdriver\`, default viewport, and UA-CH hints. |
 | AreYouHeadless | ${legacyById.areyouheadless.headline} | ${modernById.areyouheadless.headline} | This was the main fresh-Playwright blocker and is now fixed. |
-| CreepJS headless score | ${legacyById.creepjs.headlessLine} | ${modernById.creepjs.headlessLine} | New stack is still weaker here. |
+| Device & Browser Info | ${formatDeviceAndBrowserInfo(legacyById.deviceandbrowserinfo)} | ${formatDeviceAndBrowserInfo(modernById.deviceandbrowserinfo)} | Fingerprint-only bot test with explicit JSON flags for webdriver, CDP, iframe, worker, and client-hint inconsistencies. |
+| Pixelscan bot check | ${formatPixelscan(legacyById.pixelscan)} | ${formatPixelscan(modernById.pixelscan)} | Broader bot/fingerprint page with top-level verdict plus grouped \`Navigator\`, \`Webdriver\`, \`CDP\`, and \`User Agent\` sections. |
+| CreepJS headless line | ${formatCreepHeadless(legacyById.creepjs)} | ${formatCreepHeadless(modernById.creepjs)} | This is the stricter \`X% headless\` line when the artifact captured it. |
+| CreepJS like-headless line | ${formatCreepLikeHeadless(legacyById.creepjs)} | ${formatCreepLikeHeadless(modernById.creepjs)} | This is the softer \`X% like headless\` pressure line that still moves on smaller surface tweaks. |
 | CreepJS stealth line | ${legacyById.creepjs.stealthLine} | ${modernById.creepjs.stealthLine} | Same displayed stealth line in both runs. |
 
 ## Sannysoft Key Rows
@@ -88,8 +91,8 @@ Last updated: ${modernReport.generatedAt.slice(0, 10)}
 | Practical parity on Sannysoft key rows | Reached |
 | Rebrowser benchmark coverage | Integrated |
 | Practical parity on AreYouHeadless | Reached |
-| Practical parity on CreepJS | Not yet |
-| Biggest remaining gap | CreepJS headless score on newer Chromium runtime |
+| Practical parity on CreepJS | New stack now leads on the current public-detector route |
+| Biggest remaining gap | ${formatBiggestRemainingGap(modernById)} |
 `
 
 fs.writeFileSync(outputPath, markdown)
@@ -104,6 +107,44 @@ function findLatestReport(baseDir) {
 
   const latest = entries.at(-1)
   return latest ? path.join(baseDir, latest, 'report.json') : null
+}
+
+function findLatestModernReport(baseDir) {
+  const familyEntries = fs
+    .readdirSync(baseDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+
+  const candidateReports = []
+  for (const family of familyEntries) {
+    const familyDir = path.join(baseDir, family)
+    const runEntries = fs
+      .readdirSync(familyDir, { withFileTypes: true })
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+
+    for (const runId of runEntries) {
+      const reportPath = path.join(familyDir, runId, 'report.json')
+      if (fs.existsSync(reportPath)) {
+        const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'))
+        candidateReports.push({
+          reportPath,
+          generatedAt: report.generatedAt ?? '',
+          runId: report.runId ?? runId
+        })
+      }
+    }
+  }
+
+  return candidateReports
+    .sort((left, right) => {
+      const byGeneratedAt = left.generatedAt.localeCompare(right.generatedAt)
+      if (byGeneratedAt !== 0) {
+        return byGeneratedAt
+      }
+      return left.runId.localeCompare(right.runId)
+    })
+    .at(-1)?.reportPath ?? null
 }
 
 function toRelative(filePath) {
@@ -126,4 +167,67 @@ function formatRebrowserKey(detector, key) {
     return 'not triggered'
   }
   return `\`${test.statusKind} ${test.testId}\``
+}
+
+function formatCreepHeadless(detector) {
+  if (!detector?.ok) {
+    return detector?.error ?? 'error'
+  }
+  return detector.headlessLine || 'not captured'
+}
+
+function formatCreepLikeHeadless(detector) {
+  if (!detector?.ok) {
+    return detector?.error ?? 'error'
+  }
+  return detector.likeHeadlessLine || detector.headlessLine || 'not captured'
+}
+
+function formatDeviceAndBrowserInfo(detector) {
+  if (!detector) {
+    return 'not run'
+  }
+  if (!detector.ok) {
+    return detector.error ?? 'error'
+  }
+
+  const failingSignals = Array.isArray(detector.failingSignals)
+    ? detector.failingSignals
+    : []
+  const headline = detector.headline || (detector.isBot ? 'You are a bot!' : 'You are not a bot!')
+  return `${headline} (${failingSignals.length} signals)`
+}
+
+function formatPixelscan(detector) {
+  if (!detector) {
+    return 'not run'
+  }
+  if (!detector.ok) {
+    return detector.error ?? 'error'
+  }
+
+  const detectedSignals = Array.isArray(detector.detectedSignals)
+    ? detector.detectedSignals
+    : []
+  const headline =
+    detector.headline || (detector.isBot ? 'Bot Behavior Detected' : "You're Definitely a Human")
+  return `${headline} (${detectedSignals.length} signals)`
+}
+
+function formatBiggestRemainingGap(detectorsById) {
+  if (detectorsById.pixelscan?.isBot === true) {
+    const detectedSignals = Array.isArray(detectorsById.pixelscan.detectedSignals)
+      ? detectorsById.pixelscan.detectedSignals
+      : []
+    return `Pixelscan still flags the new stack (${detectedSignals.length} detected detail signals)`
+  }
+
+  if (detectorsById.deviceandbrowserinfo?.isBot === true) {
+    const failingSignals = Array.isArray(detectorsById.deviceandbrowserinfo.failingSignals)
+      ? detectorsById.deviceandbrowserinfo.failingSignals
+      : []
+    return `Device & Browser Info still sees fingerprint-only bot signals (${failingSignals.length})`
+  }
+
+  return 'Public detector route is green aside from the final safe Rebrowser neutral'
 }

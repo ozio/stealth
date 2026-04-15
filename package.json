@@ -15,6 +15,13 @@
     "dist"
   ],
   "scripts": {
+    "benchmark:external": "npm run build && node scripts/run-external-benchmarks.mjs",
+    "benchmark:external:init": "node scripts/init-external-benchmark-catalog.mjs",
+    "benchmark:external:proxy": "node scripts/update-external-benchmark-proxy.mjs",
+    "benchmark:external:target": "node scripts/update-external-benchmark-target.mjs",
+    "benchmark:external:validate": "node scripts/validate-external-benchmark-catalog.mjs",
+    "benchmark:history": "node scripts/summarize-benchmark-history.mjs",
+    "benchmark:repeatability": "npm run build && node scripts/run-benchmark-repeatability.mjs",
     "build": "tsup",
     "check": "tsc --noEmit",
     "compare:legacy": "npm run build && node benchmarks/legacy/compare.mjs",
@@ -22,6 +29,7 @@
     "detectors": "npm run build && node scripts/run-detectors.mjs && npm run comparison:update",
     "detectors:headed": "npm run build && DETECTOR_HEADLESS=false node scripts/run-detectors.mjs && npm run comparison:update",
     "test": "playwright test",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "test:headed": "playwright test --headed",
     "verify": "npm test && npm run detectors && npm run compare:legacy"
   },

@@ -4,6 +4,26 @@ import { chromium } from 'playwright'
 import { addExtra, stealth } from '../src/index.js'
 import { startTestServer } from './helpers/test-server.js'
 
+type WorkerSnapshot = {
+  userAgent: string
+  appVersion: string
+  userAgentData?: {
+    brands?: Array<{ brand: string; version: string }>
+    fullVersionList?: Array<{ brand: string; version: string }>
+    platform?: string
+  }
+  vendor?: string
+  language?: string
+  languages?: string[]
+  hardwareConcurrency?: number
+  deviceMemory?: number
+  webdriver?: boolean
+  webgl?: {
+    vendor?: string
+    renderer?: string
+  }
+}
+
 test('dedicated worker inherits stealth user agent data and webgl patches', async () => {
   const server = await startTestServer()
   const browser = await addExtra(chromium).use(
@@ -45,14 +65,14 @@ test('dedicated worker inherits stealth user agent data and webgl patches', asyn
   try {
     const page = await browser.newPage()
     await page.goto(`${server.origin}/`)
-    const snapshot = await page.evaluate(async origin => {
+    const snapshot = (await page.evaluate(async origin => {
       return await new Promise((resolve, reject) => {
         const worker = new Worker(`${origin}/probe-worker.js`)
         worker.onmessage = event => resolve(event.data)
         worker.onerror = event => reject(new Error(event.message))
         worker.postMessage('snapshot')
       })
-    }, server.origin)
+    }, server.origin)) as WorkerSnapshot
 
     expectWorkerSnapshot(snapshot)
   } finally {
@@ -102,7 +122,7 @@ test('shared worker inherits stealth user agent data and webgl patches', async (
   try {
     const page = await browser.newPage()
     await page.goto(`${server.origin}/`)
-    const snapshot = await page.evaluate(async origin => {
+    const snapshot = (await page.evaluate(async origin => {
       return await new Promise((resolve, reject) => {
         const worker = new SharedWorker(`${origin}/probe-shared-worker.js`)
         worker.port.onmessage = event => resolve(event.data)
@@ -111,7 +131,7 @@ test('shared worker inherits stealth user agent data and webgl patches', async (
         worker.port.start()
         worker.port.postMessage('snapshot')
       })
-    }, server.origin)
+    }, server.origin)) as WorkerSnapshot
 
     expectWorkerSnapshot(snapshot)
   } finally {
@@ -161,7 +181,7 @@ test('service worker inherits stealth user agent data and webgl patches', async 
   try {
     const page = await browser.newPage()
     await page.goto(`${server.origin}/`)
-    const snapshot = await page.evaluate(async origin => {
+    const snapshot = (await page.evaluate(async origin => {
       const registration = await navigator.serviceWorker.register(
         `${origin}/probe-sw.js`
       )
@@ -195,7 +215,7 @@ test('service worker inherits stealth user agent data and webgl patches', async 
           reject(new Error('Service worker message error'))
         target.postMessage('snapshot', [channel.port2])
       })
-    }, server.origin)
+    }, server.origin)) as WorkerSnapshot
 
     expectWorkerSnapshot(snapshot)
   } finally {
@@ -204,7 +224,62 @@ test('service worker inherits stealth user agent data and webgl patches', async 
   }
 })
 
-function expectWorkerSnapshot(snapshot: any) {
+test('default service worker does not expose a headless user agent string', async () => {
+  const server = await startTestServer()
+  const browser = await addExtra(chromium).use(stealth()).launch({
+    headless: true
+  })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${server.origin}/`)
+    const snapshot = (await page.evaluate(async origin => {
+      const registration = await navigator.serviceWorker.register(
+        `${origin}/probe-sw.js`
+      )
+      await navigator.serviceWorker.ready
+
+      if (!navigator.serviceWorker.controller) {
+        await new Promise<void>(resolve => {
+          navigator.serviceWorker.addEventListener(
+            'controllerchange',
+            () => resolve(),
+            { once: true }
+          )
+        })
+      }
+
+      const target =
+        registration.active ??
+        registration.waiting ??
+        registration.installing ??
+        navigator.serviceWorker.controller
+
+      return await new Promise((resolve, reject) => {
+        if (!target) {
+          reject(new Error('Missing active service worker target'))
+          return
+        }
+
+        const channel = new MessageChannel()
+        channel.port1.onmessage = event => resolve(event.data)
+        channel.port1.onmessageerror = () =>
+          reject(new Error('Service worker message error'))
+        target.postMessage('snapshot', [channel.port2])
+      })
+    }, server.origin)) as WorkerSnapshot
+
+    expect(snapshot.userAgent).toContain('Chrome/')
+    expect(snapshot.userAgent).not.toContain('HeadlessChrome')
+    expect(snapshot.appVersion).toContain('Chrome/')
+    expect(snapshot.appVersion).not.toContain('HeadlessChrome')
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+})
+
+function expectWorkerSnapshot(snapshot: WorkerSnapshot) {
   expect(snapshot.userAgent).toContain('Chrome/131.0.6778.33')
   expect(snapshot.userAgent).not.toContain('HeadlessChrome')
   expect(snapshot.appVersion).toContain('Chrome/131.0.6778.33')
