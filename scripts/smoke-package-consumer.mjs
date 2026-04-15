@@ -42,18 +42,14 @@ const consumerPackageJson = {
 
 const consumerSmokeScript = `import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import {
-  addExtra,
-  stealth,
-  withStealth
-} from '@mr_ozio/playwright-stealth'
+import { chromium as extraChromium } from 'playwright-extra'
+import { StealthPlugin, stealth } from '@mr_ozio/playwright-stealth'
 
-assert.equal(typeof addExtra, 'function')
 assert.equal(typeof stealth, 'function')
-assert.equal(typeof withStealth, 'function')
+assert.equal(typeof StealthPlugin, 'function')
 
-async function runAddExtraFlow() {
-  const browser = await addExtra(chromium).use(stealth()).launch({
+async function runNativeFlow() {
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 
@@ -78,40 +74,43 @@ async function runAddExtraFlow() {
   }
 }
 
-async function runWithStealthFlow() {
-  const browser = await withStealth(chromium).launch({
+async function runPlaywrightExtraFlow() {
+  extraChromium.use(StealthPlugin())
+
+  const browser = await extraChromium.launch({
     headless: true
   })
 
   try {
-    const context = await browser.newContext()
-    const page = await context.newPage()
-    await page.goto('data:text/html,<title>smoke-helper</title>', {
+    const page = await browser.newPage()
+    await page.goto('data:text/html,<title>smoke-extra</title>', {
       waitUntil: 'domcontentloaded'
     })
 
     const snapshot = await page.evaluate(() => ({
       webdriver: navigator.webdriver,
-      userAgent: navigator.userAgent
+      userAgent: navigator.userAgent,
+      languages: navigator.languages
     }))
 
     assert.equal(snapshot.webdriver, false)
     assert.ok(!snapshot.userAgent.includes('HeadlessChrome'))
+    assert.ok(Array.isArray(snapshot.languages) && snapshot.languages.length > 0)
     return snapshot
   } finally {
     await browser.close()
   }
 }
 
-const addExtraSnapshot = await runAddExtraFlow()
-const helperSnapshot = await runWithStealthFlow()
+const stealthSnapshot = await runNativeFlow()
+const playwrightExtraSnapshot = await runPlaywrightExtraFlow()
 
 console.log(
   JSON.stringify(
     {
       ok: true,
-      addExtraSnapshot,
-      helperSnapshot
+      stealthSnapshot,
+      playwrightExtraSnapshot
     },
     null,
     2
@@ -143,7 +142,7 @@ try {
   )
   await fs.writeFile(path.join(tempDir, 'smoke.mjs'), consumerSmokeScript)
 
-  run('npm', ['install', 'playwright', tarballPath], { cwd: tempDir })
+  run('npm', ['install', 'playwright', 'playwright-extra', tarballPath], { cwd: tempDir })
   run('npm', ['run', 'smoke'], { cwd: tempDir })
 } finally {
   if (tarballPath) {

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium as vanillaChromium } from 'playwright'
 import { chromium as extraChromium } from 'playwright-extra'
 import legacyStealth from 'puppeteer-extra-plugin-stealth'
-import { withStealth } from '../../dist/index.js'
+import { stealth } from '../../dist/index.js'
 
 extraChromium.use(legacyStealth())
 
@@ -28,7 +28,7 @@ const scenarios = [
   },
   {
     id: 'modern',
-    launcher: withStealth(vanillaChromium)
+    launcher: stealth(vanillaChromium)
   }
 ]
 

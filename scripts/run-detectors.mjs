@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { chromium } from 'playwright'
 
-import { addExtra, stealth } from '../dist/index.js'
+import { stealth } from '../dist/index.js'
 import {
   createBenchmarkRunContext,
   normalizeDetectorResults,
@@ -366,7 +366,7 @@ for (const headless of headlessModes) {
 
         const scenarioTimeline = []
         const launcher = scenario.stealthEnabled
-          ? addExtra(chromium).use(stealth())
+          ? stealth(chromium)
           : chromium
 
         const launchOptions = {

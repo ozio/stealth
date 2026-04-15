@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
 
-import { addExtra, stealth } from '../dist/index.js'
+import { stealth } from '../dist/index.js'
 import {
   DEFAULT_NETWORK_COHORT_ID,
   DEFAULT_PROFILE_ID,
@@ -919,7 +919,7 @@ async function main() {
       : {})
   }
 
-  const launcher = addExtra(chromium).use(stealth())
+  const launcher = stealth(chromium)
   const browser = await launcher.launch(launchOptions)
   runContext.environment.browserVersion = browser.version()
   recordTimelineEvent(runContext.timeline, 'browser.launched', {

@@ -55,9 +55,9 @@ npm install playwright @mr_ozio/playwright-stealth
 
 ```ts
 import { chromium } from 'playwright'
-import { addExtra, stealth } from '@mr_ozio/playwright-stealth'
+import { stealth } from '@mr_ozio/playwright-stealth'
 
-const browser = await addExtra(chromium).use(stealth()).launch({
+const browser = await stealth(chromium).launch({
   headless: true
 })
 
@@ -66,24 +66,33 @@ const page = await context.newPage()
 await page.goto('https://example.com')
 ```
 
-Or use the convenience helper:
+With `playwright-extra`:
 
 ```ts
-import { chromium } from 'playwright'
-import { withStealth } from '@mr_ozio/playwright-stealth'
+import { chromium } from 'playwright-extra'
+import { StealthPlugin } from '@mr_ozio/playwright-stealth'
 
-const browser = await withStealth(chromium).launch()
+chromium.use(StealthPlugin())
+
+const browser = await chromium.launch({
+  headless: true
+})
 ```
 
 ## Notes
 
+- `stealth(chromium, options)` is the native Playwright wrapper API.
+- `StealthPlugin(options)` is the explicit plugin factory for `playwright-extra` and `chromium.use(...)`.
 - `sourceurl` is kept as a no-op for config compatibility because Playwright does not expose Puppeteer's old identifying sourceURL path.
 - The wrapper makes `context.newPage()` wait for page-level stealth hooks so CDP-based patches apply before the first navigation.
 
 ## Tuning
 
 ```ts
-const plugin = stealth({
+import { chromium } from 'playwright'
+import { stealth } from '@mr_ozio/playwright-stealth'
+
+const browser = await stealth(chromium, {
   disabledEvasions: ['navigator.plugins'],
   evasionOptions: {
     'navigator.languages': {
@@ -94,7 +103,7 @@ const plugin = stealth({
       renderer: 'Intel Iris OpenGL Engine'
     }
   }
-})
+}).launch()
 ```
 
 ## Verification

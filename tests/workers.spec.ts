@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { chromium } from 'playwright'
 
-import { addExtra, stealth } from '../src/index.js'
+import { stealth } from '../src/index.js'
 import { startTestServer } from './helpers/test-server.js'
 
 type WorkerSnapshot = {
@@ -26,41 +26,39 @@ type WorkerSnapshot = {
 
 test('dedicated worker inherits stealth user agent data and webgl patches', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: [
-        'user-agent-override',
-        'navigator.hardwareConcurrency',
-        'navigator.languages',
-        'navigator.vendor',
-        'navigator.webdriver',
-        'webgl.vendor'
-      ],
-      evasionOptions: {
-        'navigator.deviceMemory': {
-          deviceMemory: 8
-        },
-        'navigator.hardwareConcurrency': {
-          hardwareConcurrency: 4
-        },
-        'navigator.languages': {
-          languages: ['en-US', 'en']
-        },
-        'navigator.vendor': {
-          vendor: 'Google Inc.'
-        },
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
-          locale: 'en-US,en'
-        },
-        'webgl.vendor': {
-          vendor: 'Intel Inc.',
-          renderer: 'Intel Iris OpenGL Engine'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: [
+      'user-agent-override',
+      'navigator.hardwareConcurrency',
+      'navigator.languages',
+      'navigator.vendor',
+      'navigator.webdriver',
+      'webgl.vendor'
+    ],
+    evasionOptions: {
+      'navigator.deviceMemory': {
+        deviceMemory: 8
+      },
+      'navigator.hardwareConcurrency': {
+        hardwareConcurrency: 4
+      },
+      'navigator.languages': {
+        languages: ['en-US', 'en']
+      },
+      'navigator.vendor': {
+        vendor: 'Google Inc.'
+      },
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
+        locale: 'en-US,en'
+      },
+      'webgl.vendor': {
+        vendor: 'Intel Inc.',
+        renderer: 'Intel Iris OpenGL Engine'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -83,41 +81,39 @@ test('dedicated worker inherits stealth user agent data and webgl patches', asyn
 
 test('shared worker inherits stealth user agent data and webgl patches', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: [
-        'user-agent-override',
-        'navigator.hardwareConcurrency',
-        'navigator.languages',
-        'navigator.vendor',
-        'navigator.webdriver',
-        'webgl.vendor'
-      ],
-      evasionOptions: {
-        'navigator.deviceMemory': {
-          deviceMemory: 8
-        },
-        'navigator.hardwareConcurrency': {
-          hardwareConcurrency: 4
-        },
-        'navigator.languages': {
-          languages: ['en-US', 'en']
-        },
-        'navigator.vendor': {
-          vendor: 'Google Inc.'
-        },
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
-          locale: 'en-US,en'
-        },
-        'webgl.vendor': {
-          vendor: 'Intel Inc.',
-          renderer: 'Intel Iris OpenGL Engine'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: [
+      'user-agent-override',
+      'navigator.hardwareConcurrency',
+      'navigator.languages',
+      'navigator.vendor',
+      'navigator.webdriver',
+      'webgl.vendor'
+    ],
+    evasionOptions: {
+      'navigator.deviceMemory': {
+        deviceMemory: 8
+      },
+      'navigator.hardwareConcurrency': {
+        hardwareConcurrency: 4
+      },
+      'navigator.languages': {
+        languages: ['en-US', 'en']
+      },
+      'navigator.vendor': {
+        vendor: 'Google Inc.'
+      },
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
+        locale: 'en-US,en'
+      },
+      'webgl.vendor': {
+        vendor: 'Intel Inc.',
+        renderer: 'Intel Iris OpenGL Engine'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -142,41 +138,39 @@ test('shared worker inherits stealth user agent data and webgl patches', async (
 
 test('service worker inherits stealth user agent data and webgl patches', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: [
-        'user-agent-override',
-        'navigator.hardwareConcurrency',
-        'navigator.languages',
-        'navigator.vendor',
-        'navigator.webdriver',
-        'webgl.vendor'
-      ],
-      evasionOptions: {
-        'navigator.deviceMemory': {
-          deviceMemory: 8
-        },
-        'navigator.hardwareConcurrency': {
-          hardwareConcurrency: 4
-        },
-        'navigator.languages': {
-          languages: ['en-US', 'en']
-        },
-        'navigator.vendor': {
-          vendor: 'Google Inc.'
-        },
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
-          locale: 'en-US,en'
-        },
-        'webgl.vendor': {
-          vendor: 'Intel Inc.',
-          renderer: 'Intel Iris OpenGL Engine'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: [
+      'user-agent-override',
+      'navigator.hardwareConcurrency',
+      'navigator.languages',
+      'navigator.vendor',
+      'navigator.webdriver',
+      'webgl.vendor'
+    ],
+    evasionOptions: {
+      'navigator.deviceMemory': {
+        deviceMemory: 8
+      },
+      'navigator.hardwareConcurrency': {
+        hardwareConcurrency: 4
+      },
+      'navigator.languages': {
+        languages: ['en-US', 'en']
+      },
+      'navigator.vendor': {
+        vendor: 'Google Inc.'
+      },
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
+        locale: 'en-US,en'
+      },
+      'webgl.vendor': {
+        vendor: 'Intel Inc.',
+        renderer: 'Intel Iris OpenGL Engine'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -226,7 +220,7 @@ test('service worker inherits stealth user agent data and webgl patches', async 
 
 test('default service worker does not expose a headless user agent string', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(stealth()).launch({
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 

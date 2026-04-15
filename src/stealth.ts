@@ -8,7 +8,11 @@ import type {
 } from 'playwright'
 
 import { addExtra } from './add-extra.js'
-import type { ExtraBrowserType, PlaywrightPlugin } from './types.js'
+import type {
+  ExtraBrowserType,
+  PlaywrightPlugin,
+  StealthBrowserType
+} from './types.js'
 import {
   AVAILABLE_EVASIONS,
   DEFAULT_ARGS_TO_IGNORE
@@ -17,7 +21,7 @@ import type {
   EvasionHandler,
   StealthEvasionName,
   StealthEvasionOptions,
-  StealthPlugin,
+  StealthPlugin as StealthPluginInstance,
   StealthPluginOptions
 } from './stealth/config.js'
 import { installExposeFunctionStealthOnContext } from './stealth/expose-function.js'
@@ -47,7 +51,7 @@ import legacyUtilsModule from './stealth/browser/_utils/index.cjs'
 export type {
   StealthEvasionName,
   StealthEvasionOptions,
-  StealthPlugin,
+  StealthPlugin as StealthPluginInstance,
   StealthPluginOptions
 } from './stealth/config.js'
 
@@ -561,7 +565,7 @@ const evasionHandlers: Record<StealthEvasionName, EvasionHandler> = {
   }
 }
 
-class ModernStealthPlugin implements StealthPlugin {
+class ModernStealthPlugin implements StealthPluginInstance {
   public readonly name = 'stealth'
   public readonly availableEvasions = new Set<StealthEvasionName>(
     AVAILABLE_EVASIONS
@@ -763,13 +767,50 @@ class ModernStealthPlugin implements StealthPlugin {
   }
 }
 
-export function stealth(options: StealthPluginOptions = {}): StealthPlugin {
+function createStealthController(
+  options: StealthPluginOptions = {}
+): ModernStealthPlugin {
   return new ModernStealthPlugin(options)
 }
 
-export function withStealth<T extends BrowserType>(
+export function StealthPlugin(
+  options: StealthPluginOptions = {}
+): StealthPluginInstance & {
+  _isPuppeteerExtraPlugin: true
+  noPuppeteerShim: true
+} {
+  const controller = createStealthController(options)
+
+  return {
+    _isPuppeteerExtraPlugin: true,
+    noPuppeteerShim: true,
+    name: controller.name,
+    availableEvasions: controller.availableEvasions,
+    enabledEvasions: controller.enabledEvasions,
+    beforeLaunch: controller.beforeLaunch.bind(controller),
+    beforeConnect: controller.beforeConnect.bind(controller),
+    beforeContext: controller.beforeContext.bind(controller),
+    onContextCreated: async context => {
+      await controller.onContextCreated(context, context.browser())
+    },
+    onPageCreated: async page => {
+      const context = page.context()
+      await controller.onPageCreated(page, context, context.browser())
+    },
+    onBrowser: async browser => {
+      for (const context of browser.contexts()) {
+        await controller.onContextCreated(context, browser)
+        for (const page of context.pages()) {
+          await controller.onPageCreated(page, context, browser)
+        }
+      }
+    }
+  }
+}
+
+export function stealth<T extends BrowserType>(
   browserType: T,
   options: StealthPluginOptions = {}
-): ExtraBrowserType<T> {
-  return addExtra(browserType).use(stealth(options))
+): StealthBrowserType<T> {
+  return addExtra(browserType).use(createStealthController(options))
 }

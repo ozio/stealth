@@ -79,6 +79,8 @@ export interface StealthPluginOptions {
 export interface StealthPlugin extends PlaywrightPlugin {
   readonly availableEvasions: ReadonlySet<StealthEvasionName>
   readonly enabledEvasions: Set<StealthEvasionName>
+  readonly _isPuppeteerExtraPlugin?: true
+  readonly noPuppeteerShim?: true
 }
 
 export type EvasionHandler = {

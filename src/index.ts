@@ -1,11 +1,7 @@
-export { addExtra } from './add-extra.js'
-export { stealth, withStealth } from './stealth.js'
-export type {
-  ExtraBrowserType,
-  PlaywrightPlugin
-} from './types.js'
+export { StealthPlugin, stealth } from './stealth.js'
+export type { StealthBrowserType } from './types.js'
 export type {
   StealthEvasionName,
-  StealthPlugin,
-  StealthPluginOptions
+  StealthPlugin as StealthPluginInstance,
+  StealthPluginOptions as StealthOptions
 } from './stealth.js'

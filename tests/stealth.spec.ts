@@ -1,32 +1,31 @@
 import { expect, test } from '@playwright/test'
 import { chromium } from 'playwright'
+import { addExtra as addPlaywrightExtra } from 'playwright-extra'
 
-import { addExtra, stealth, withStealth } from '../src/index.js'
+import { StealthPlugin, stealth } from '../src/index.js'
 import { startTestServer } from './helpers/test-server.js'
 
 test('ports legacy stealth evasions onto modern Playwright', async () => {
-  const launcher = addExtra(chromium).use(
-    stealth({
-      evasionOptions: {
-        'chrome.runtime': {
-          runOnInsecureOrigins: true
-        },
-        'navigator.hardwareConcurrency': {
-          hardwareConcurrency: 8
-        },
-        'navigator.languages': {
-          languages: ['fr-FR', 'fr']
-        },
-        'navigator.vendor': {
-          vendor: 'Acme Browser Inc.'
-        },
-        'webgl.vendor': {
-          vendor: 'Bob',
-          renderer: 'Alice'
-        }
+  const launcher = stealth(chromium, {
+    evasionOptions: {
+      'chrome.runtime': {
+        runOnInsecureOrigins: true
+      },
+      'navigator.hardwareConcurrency': {
+        hardwareConcurrency: 8
+      },
+      'navigator.languages': {
+        languages: ['fr-FR', 'fr']
+      },
+      'navigator.vendor': {
+        vendor: 'Acme Browser Inc.'
+      },
+      'webgl.vendor': {
+        vendor: 'Bob',
+        renderer: 'Alice'
       }
-    })
-  )
+    }
+  })
 
   const browser = await launcher.launch({ headless: true })
   const context = await browser.newContext()
@@ -94,8 +93,8 @@ test('ports legacy stealth evasions onto modern Playwright', async () => {
   await browser.close()
 })
 
-test('withStealth applies user-agent overrides on a plain Playwright browser type', async () => {
-  const launcher = withStealth(chromium, {
+test('stealth wraps a plain Playwright browser type', async () => {
+  const launcher = stealth(chromium, {
     enabledEvasions: ['user-agent-override'],
     evasionOptions: {
       'user-agent-override': {
@@ -126,12 +125,44 @@ test('withStealth applies user-agent overrides on a plain Playwright browser typ
   await browser.close()
 })
 
-test('chrome.runtime.connect keeps legacy native-looking shape', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['chrome.runtime']
+test('StealthPlugin works through playwright-extra chromium.use()', async () => {
+  const extraChromium = addPlaywrightExtra(chromium)
+  extraChromium.use(
+    StealthPlugin({
+      enabledEvasions: ['user-agent-override'],
+      evasionOptions: {
+        'user-agent-override': {
+          userAgent:
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.224 Safari/537.36',
+          locale: 'en-US,en'
+        }
+      }
     })
-  ).launch({ headless: true })
+  )
+
+  const browser = await extraChromium.launch({ headless: true })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto('data:text/html,<html><body>ua</body></html>')
+
+    const snapshot = await page.evaluate(() => ({
+      language: navigator.language,
+      userAgent: navigator.userAgent
+    }))
+
+    expect(snapshot.language).toBe('en-US')
+    expect(snapshot.userAgent).toContain('Chrome/120.0.6099.224')
+    expect(snapshot.userAgent).not.toContain('HeadlessChrome')
+  } finally {
+    await browser.close()
+  }
+})
+
+test('chrome.runtime.connect keeps legacy native-looking shape', async () => {
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['chrome.runtime']
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -168,11 +199,9 @@ test('chrome.runtime.connect keeps legacy native-looking shape', async () => {
 })
 
 test('speech synthesis and device memory are not left in fresh-headless defaults', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['navigator.deviceMemory', 'speech.voices']
-    })
-  ).launch({ headless: true })
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['navigator.deviceMemory', 'speech.voices']
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -206,7 +235,7 @@ test('speech synthesis and device memory are not left in fresh-headless defaults
 
 test('headless-adjacent navigator and screen surfaces avoid obvious defaults', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(stealth()).launch({
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 
@@ -307,11 +336,9 @@ test('headless-adjacent navigator and screen surfaces avoid obvious defaults', a
 })
 
 test('sourceurl evasion strips Playwright UtilityScript frames from page error stacks', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['sourceurl']
-    })
-  ).launch({ headless: true })
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['sourceurl']
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -336,7 +363,7 @@ test('sourceurl evasion strips Playwright UtilityScript frames from page error s
 })
 
 test('default stealth pages do not expose Playwright binding globals', async () => {
-  const browser = await addExtra(chromium).use(stealth()).launch({
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 
@@ -383,7 +410,7 @@ test('default stealth pages do not expose Playwright binding globals', async () 
 })
 
 test('context.exposeFunction hides obvious Playwright binding fingerprints', async () => {
-  const browser = await addExtra(chromium).use(stealth()).launch({
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 

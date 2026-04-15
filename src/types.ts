@@ -12,6 +12,7 @@ export type MaybePromise<T> = T | Promise<T>
 
 export interface PlaywrightPlugin {
   name: string
+  onBrowser?(browser: Browser): MaybePromise<void>
   beforeLaunch?(
     options: LaunchOptions & Partial<BrowserContextOptions>
   ): MaybePromise<(LaunchOptions & Partial<BrowserContextOptions>) | void>
@@ -43,6 +44,8 @@ export type ExtraBrowserType<T extends BrowserType = BrowserType> = T & {
     ? T['connectOverCDP']
     : never
 }
+
+export type StealthBrowserType<T extends BrowserType = BrowserType> = ExtraBrowserType<T>
 
 export type BrowserConnectParams =
   | [wsEndpoint: string, options?: ConnectOptions]

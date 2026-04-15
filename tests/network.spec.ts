@@ -5,23 +5,21 @@ import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import { chromium } from 'playwright'
 
-import { addExtra, stealth } from '../src/index.js'
+import { stealth } from '../src/index.js'
 import { startTestServer } from './helpers/test-server.js'
 
 test('user-agent override updates headers and client hints on live requests', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['user-agent-override', 'navigator.languages'],
-      evasionOptions: {
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.224 Safari/537.36',
-          locale: 'de-DE,de'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['user-agent-override', 'navigator.languages'],
+    evasionOptions: {
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.224 Safari/537.36',
+        locale: 'de-DE,de'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const context = await browser.newContext()
@@ -82,7 +80,7 @@ test('user-agent override updates headers and client hints on live requests', as
 
 test('default stealth page exposes modern fullVersionList brands', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(stealth()).launch({ headless: true })
+  const browser = await stealth(chromium).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -122,18 +120,16 @@ test('default stealth page exposes modern fullVersionList brands', async () => {
 
 test('user-agent override fixes the very first document request headers', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['user-agent-override'],
-      evasionOptions: {
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
-          locale: 'en-US,en'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['user-agent-override'],
+    evasionOptions: {
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
+        locale: 'en-US,en'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -156,22 +152,20 @@ test('user-agent override fixes the very first document request headers', async 
 test('persistent context keeps stealth patches on the first page', async () => {
   const server = await startTestServer()
   const userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pw-stealth-'))
-  const launcher = addExtra(chromium).use(
-    stealth({
-      enabledEvasions: [
-        'navigator.webdriver',
-        'user-agent-override',
-        'window.outerdimensions'
-      ],
-      evasionOptions: {
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.6261.94 Safari/537.36',
-          locale: 'en-US,en'
-        }
+  const launcher = stealth(chromium, {
+    enabledEvasions: [
+      'navigator.webdriver',
+      'user-agent-override',
+      'window.outerdimensions'
+    ],
+    evasionOptions: {
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.6261.94 Safari/537.36',
+        locale: 'en-US,en'
       }
-    })
-  )
+    }
+  })
 
   let context
   try {
@@ -206,7 +200,7 @@ test('persistent context keeps stealth patches on the first page', async () => {
 
 test('service worker registration still succeeds with stealth enabled', async () => {
   const server = await startTestServer()
-  const browser = await addExtra(chromium).use(stealth()).launch({
+  const browser = await stealth(chromium).launch({
     headless: true
   })
 
@@ -224,18 +218,16 @@ test('service worker registration still succeeds with stealth enabled', async ()
 })
 
 test('browser.newPage path also receives stealth hooks', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['navigator.webdriver', 'user-agent-override'],
-      evasionOptions: {
-        'user-agent-override': {
-          userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.6312.122 Safari/537.36',
-          locale: 'en-US,en'
-        }
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['navigator.webdriver', 'user-agent-override'],
+    evasionOptions: {
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.6312.122 Safari/537.36',
+        locale: 'en-US,en'
       }
-    })
-  ).launch({ headless: true })
+    }
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -256,11 +248,9 @@ test('browser.newPage path also receives stealth hooks', async () => {
 })
 
 test('window.outerdimensions moves headless Chromium off the default Playwright viewport', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['window.outerdimensions']
-    })
-  ).launch({ headless: true })
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['window.outerdimensions']
+  }).launch({ headless: true })
 
   try {
     const page = await browser.newPage()
@@ -289,11 +279,9 @@ test('window.outerdimensions moves headless Chromium off the default Playwright 
 })
 
 test('window.outerdimensions respects explicit user viewport settings', async () => {
-  const browser = await addExtra(chromium).use(
-    stealth({
-      enabledEvasions: ['window.outerdimensions']
-    })
-  ).launch({ headless: true })
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['window.outerdimensions']
+  }).launch({ headless: true })
 
   try {
     const context = await browser.newContext({
