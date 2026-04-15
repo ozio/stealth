@@ -123,7 +123,10 @@ let tempDir = ''
 let tarballPath = ''
 
 try {
-  const packJson = run('npm', ['pack', '--json'])
+  // Build explicitly so the smoke path works from a clean checkout, then pack
+  // without lifecycle scripts to keep stdout machine-readable for --json.
+  run('npm', ['run', 'build'])
+  const packJson = run('npm', ['pack', '--json', '--ignore-scripts'])
   const packEntries = JSON.parse(packJson)
   const tarballName = packEntries.at(-1)?.filename
 
