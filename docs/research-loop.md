@@ -1,6 +1,6 @@
 # Research Loop
 
-This repo is set up for repeated stealth experiments. The goal is to let an agent pick one hypothesis, implement it, run the same verification loop, and leave behind enough evidence for the next run.
+This repo is set up for repeated stealth experiments. The goal is to let a maintainer or contributor pick one hypothesis, implement it, run the same verification loop, and leave behind enough evidence for the next run.
 
 ## Default Loop
 
@@ -13,7 +13,7 @@ This repo is set up for repeated stealth experiments. The goal is to let an agen
 7. Record the outcome in `docs/hypotheses.md`.
 8. Keep the change only if it improves detector results, closes a known parity gap, or unlocks a cleaner next experiment.
 
-## Rules For Agent Runs
+## Rules For Focused Runs
 
 - Prefer one variable at a time. Do not mix unrelated evasions in a single experiment.
 - Treat `docs/benchmarks.md` as the external outcome board.

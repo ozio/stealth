@@ -46,7 +46,7 @@ Last updated: ${modernReport.generatedAt.slice(0, 10)}
 | Stack | Core versions | Detector report |
 | --- | --- | --- |
 | Legacy \`playwright-extra\` + \`puppeteer-extra-plugin-stealth\` | \`playwright@${legacyReport.stack.playwright}\`, \`playwright-extra@${legacyReport.stack['playwright-extra']}\`, \`puppeteer-extra-plugin-stealth@${legacyReport.stack['puppeteer-extra-plugin-stealth']}\` | \`${toRelative(legacyReportPath)}\` |
-| New \`playwright-stealth\` | latest local package build on current \`playwright\` | \`${toRelative(modernReportPath)}\` |
+| New \`@mr_ozio/playwright-stealth\` | latest local package build on current \`playwright\` | \`${toRelative(modernReportPath)}\` |
 
 ## Detector Results
 

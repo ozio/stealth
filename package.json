@@ -1,10 +1,11 @@
 {
-  "name": "playwright-stealth",
-  "version": "0.1.0",
-  "description": "A modern stealth plugin for current Playwright.",
+  "name": "@mr_ozio/playwright-stealth",
+  "version": "1.0.0",
+  "description": "Playwright-native stealth with stronger modern detector coverage than the legacy plugin stack.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -28,6 +29,8 @@
     "comparison:update": "node scripts/update-bot-test-comparison.mjs",
     "detectors": "npm run build && node scripts/run-detectors.mjs && npm run comparison:update",
     "detectors:headed": "npm run build && DETECTOR_HEADLESS=false node scripts/run-detectors.mjs && npm run comparison:update",
+    "prepublishOnly": "npm run build && npm run check && npm test",
+    "smoke:package": "node scripts/smoke-package-consumer.mjs",
     "test": "playwright test",
     "test:scripts": "node --test scripts/*.test.mjs",
     "test:headed": "playwright test --headed",
@@ -37,9 +40,26 @@
     "playwright",
     "stealth",
     "automation",
-    "chromium"
+    "chromium",
+    "bot-detection",
+    "evasion"
   ],
+  "author": "Nikolay Solovyov <i@mr-ozio.ru>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozio/stealth.git"
+  },
+  "homepage": "https://github.com/ozio/stealth#readme",
+  "bugs": {
+    "url": "https://github.com/ozio/stealth/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "peerDependencies": {
     "playwright": "^1.59.1"
   },

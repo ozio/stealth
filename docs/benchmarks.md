@@ -7,7 +7,7 @@ Last updated: 2026-04-15
 | Stack | Core versions | Detector report |
 | --- | --- | --- |
 | Legacy `playwright-extra` + `puppeteer-extra-plugin-stealth` | `playwright@1.49.1`, `playwright-extra@4.3.6`, `puppeteer-extra-plugin-stealth@2.11.2` | `artifacts/legacy-detectors/2026-04-14T14-54-05-100Z/report.json` |
-| New `playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-15T05-54-30-206Z/2026-04-15T05-54-30-206Z/report.json` |
+| New `@mr_ozio/playwright-stealth` | latest local package build on current `playwright` | `artifacts/detectors/2026-04-15T06-28-58-840Z/2026-04-15T06-28-58-840Z/report.json` |
 
 ## Detector Results
 
