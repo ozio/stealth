@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   assertChallengeCorpusReplayMatches,
@@ -22,6 +23,7 @@ import {
 } from './external-challenge-fixtures.mjs'
 
 const execFile = promisify(execFileCallback)
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 test('replayChallengeFixture compares expected and actual indicators', () => {
   const row = replayChallengeFixture(cloudflareEnglishChallengeFixture)
@@ -125,12 +127,12 @@ test('run-external-challenge-corpus-replay writes markdown snapshot when request
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'challenge-corpus-replay-'))
   const outputPath = path.join(tempDir, 'external-challenge-corpus-replay.md')
 
-  await execFile('node', [
+  await execFile(process.execPath, [
     'experiments/scripts/run-external-challenge-corpus-replay.mjs',
     '--write',
     outputPath
   ], {
-    cwd: '/Users/oz/Projects/stealth'
+    cwd: repoRoot
   })
 
   const markdown = await fs.readFile(outputPath, 'utf8')

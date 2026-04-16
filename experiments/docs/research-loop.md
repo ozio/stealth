@@ -103,11 +103,11 @@ Add one when at least one of these is true:
 - The manual compare summary now breaks out `persona mismatch count`, which excludes expected host-only drift like `page.href` and `page.title`.
 - `benchmark:external:manual-handoff` is the higher-level version of that flow: it can open the challenge route in the default browser, treat the latest matching report as a baseline watermark, wait for the next manual report, and optionally emit a compare bundle automatically.
 - `experiments/docs/external-evaluation-ledger.md` is the default template for interpreting those runs. Use it whenever an external result needs to separate browser-surface drift from network or challenge outcomes.
-- `experiments/docs/external-evaluation-ledger-oyaebu-example.md` is the worked example for that template, based on the currently documented `oyaebu` runs.
+- `experiments/docs/external-evaluation-ledger-owned-example.md` is the worked example for that template, based on the currently documented owned-target runs.
 - `experiments/docs/request-control-lane.md` is the design note for the next practical step in `EXP-043`.
 - `experiments/docs/external-challenge-corpus.md` and `experiments/docs/external-challenge-corpus-replay.md` are the current heuristic-safety snapshots for positive, negative, and overlap challenge fixtures.
 - `npm run check:heuristics` is the shortest fail-fast command for that safety net; `npm run verify:heuristics` is the CI-friendly bundle version.
-- `experiments/docs/oyaebu-run-note-template.md` is the copyable note shell for the next owned-target `oyaebu` run family.
+- `experiments/docs/owned-target-run-note-template.md` is the copyable note shell for the next owned-target run family.
 - The `oyaebu-challenge-post-clearance-probes` target is the same-host version of that compare loop. Because it runs on `challenge.oyaebu.ru/post-clearance-probes-v1`, it can reach a full `Mismatch count: 0` against a manual post-clearance report instead of stopping at host-only drift.
 - On macOS, the default stealth persona now prefers Chromium-family `accept_languages` from a local browser profile and uses the host `sw_vers -productVersion` for UA-CH `platformVersion`, which makes manual-report compare artifacts much more actionable.
 - The current baseline should now be treated as `desktop-chromium first`. The real-browser cohort already includes Android Chrome, Safari, and Firefox-like profiles, but those are comparison cohorts, not near-term parity targets for the default stealth output.

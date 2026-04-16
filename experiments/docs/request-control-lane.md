@@ -182,7 +182,7 @@ Key comparison questions:
 
 These are hints, not proofs. Fill the blind-spot checklist before drawing strong conclusions.
 
-## `oyaebu` First-Pass Plan
+## Owned-Target First-Pass Plan
 
 The first owned-target plan for this repo should stay modest:
 
@@ -231,5 +231,5 @@ Use this block in the run note:
 ## Relationship To Other Docs
 
 - Use [external-evaluation-ledger.md](./external-evaluation-ledger.md) to record the run family.
-- Use [external-evaluation-ledger-oyaebu-example.md](./external-evaluation-ledger-oyaebu-example.md) as the current interpretation baseline.
+- Use [external-evaluation-ledger-owned-example.md](./external-evaluation-ledger-owned-example.md) as the current interpretation baseline.
 - Treat this lane as the practical next step for `EXP-043` in [benchmark-experiment-roadmap.md](./benchmark-experiment-roadmap.md).

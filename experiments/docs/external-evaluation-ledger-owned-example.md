@@ -1,8 +1,8 @@
-# External Evaluation Ledger Example: `oyaebu`
+# External Evaluation Ledger Example: Owned Target Stand
 
-This is a worked example of [external evaluation ledger](./external-evaluation-ledger.md) filled from already documented `oyaebu` runs.
+This is a worked example of [external evaluation ledger](./external-evaluation-ledger.md) filled from already documented owned-target runs.
 
-It is intentionally based only on outcomes already captured in [experiments/docs/hypotheses.md](./hypotheses.md), [README.md](../../README.md), and the referenced artifact summaries. Where the repo does not yet have hard evidence, the field is marked `unknown`.
+It is intentionally based only on outcomes already captured in [experiments/docs/hypotheses.md](./hypotheses.md), [README.md](../../README.md), and the referenced artifact summaries. The current checked-in artifacts happen to use the `oyaebu` hostnames; where the repo does not yet have hard evidence, the field is marked `unknown`.
 
 ## Why This Example Matters
 

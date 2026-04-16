@@ -1,10 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const rootDir = '/Users/oz/Projects/stealth'
-const modernReportsDir = path.join(rootDir, 'artifacts', 'detectors')
-const legacyReportsDir = path.join(rootDir, 'artifacts', 'legacy-detectors')
-const outputPath = path.join(rootDir, 'docs', 'benchmarks.md')
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const modernReportsDir = path.join(rootDir, 'experiments', 'artifacts', 'detectors')
+const legacyReportsDir = path.join(rootDir, 'experiments', 'artifacts', 'legacy-detectors')
+const outputPath = path.join(rootDir, 'experiments', 'docs', 'benchmarks.md')
 
 const modernReportPath = findLatestModernReport(modernReportsDir)
 const legacyReportPath = findLatestReport(legacyReportsDir)

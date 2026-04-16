@@ -1,11 +1,11 @@
-# `oyaebu` Run Note Template
+# Owned-Target Run Note Template
 
-Copy this file when starting a fresh `oyaebu` family run.
+Copy this file when starting a fresh owned-target family run.
 
 Use it together with:
 
 - [external-evaluation-ledger.md](./external-evaluation-ledger.md)
-- [external-evaluation-ledger-oyaebu-example.md](./external-evaluation-ledger-oyaebu-example.md)
+- [external-evaluation-ledger-owned-example.md](./external-evaluation-ledger-owned-example.md)
 - [request-control-lane.md](./request-control-lane.md)
 
 ## Run Header
@@ -48,8 +48,8 @@ npm run benchmark:external:clearance -- --target <target-id> --clearance-wait-ms
 
 ```bash
 npm run benchmark:external:manual-handoff -- \
-  --open-url https://challenge.oyaebu.ru/clearance-gate-v1 \
-  --hostname challenge.oyaebu.ru \
+  --open-url https://challenge.example.com/clearance-gate-v1 \
+  --hostname challenge.example.com \
   --route-id post-clearance-probes-v1 \
   --wait-ms 180000
 ```
@@ -63,7 +63,7 @@ npm run benchmark:external:request-control -- \
   --no-proxy
 ```
 
-For the first `oyaebu` pass, prefer direct owned-host comparisons before trying to add proxy parity.
+For the first owned-target pass, prefer direct owned-host comparisons before trying to add proxy parity.
 
 ## Fast Outcome Table
 

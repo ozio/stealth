@@ -1,19 +1,20 @@
-# `oyaebu` Request-Control First Pass
+# Owned-Target Request-Control First Pass
 
 Date: 2026-04-16  
 Owner: Codex
 
-This note records the first live `request-control` comparison on the owned `oyaebu` stand.
+This note records the first live `request-control` comparison on the current owned-target stand.
+The checked-in artifact names and hostnames in this first pass still use the historical `oyaebu` identifiers.
 
 Related docs:
 
 - [request-control-lane.md](./request-control-lane.md)
-- [oyaebu-run-note-template.md](./oyaebu-run-note-template.md)
-- [external-evaluation-ledger-oyaebu-example.md](./external-evaluation-ledger-oyaebu-example.md)
+- [owned-target-run-note-template.md](./owned-target-run-note-template.md)
+- [external-evaluation-ledger-owned-example.md](./external-evaluation-ledger-owned-example.md)
 
 ## Goal
 
-Test whether a non-browser client sees the same challenge boundary as browser automation on the `oyaebu` stand.
+Test whether a non-browser client sees the same challenge boundary as browser automation on the current owned-target stand.
 
 ## Commands
 

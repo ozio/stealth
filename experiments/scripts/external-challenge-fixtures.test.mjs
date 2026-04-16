@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   cloudflareBenignBrandFixture,
@@ -16,6 +17,7 @@ import {
 } from './external-challenge-fixtures.mjs'
 
 const execFile = promisify(execFileCallback)
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 test('challenge fixture ids follow vendor.locale.class naming', () => {
   const fixtureIds = listChallengeFixtureIds()
@@ -106,12 +108,12 @@ test('render-external-challenge-corpus writes a markdown snapshot when requested
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'challenge-corpus-'))
   const outputPath = path.join(tempDir, 'external-challenge-corpus.md')
 
-  await execFile('node', [
+  await execFile(process.execPath, [
     'experiments/scripts/render-external-challenge-corpus.mjs',
     '--write',
     outputPath
   ], {
-    cwd: '/Users/oz/Projects/stealth'
+    cwd: repoRoot
   })
 
   const markdown = await fs.readFile(outputPath, 'utf8')

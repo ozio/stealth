@@ -15,7 +15,7 @@ The goal is to keep browser-surface evidence, network conditions, and challenge 
 
 Worked example:
 
-- [`experiments/docs/external-evaluation-ledger-oyaebu-example.md`](./external-evaluation-ledger-oyaebu-example.md) shows how this template looks when filled with the currently documented `oyaebu` runs.
+- [`experiments/docs/external-evaluation-ledger-owned-example.md`](./external-evaluation-ledger-owned-example.md) shows how this template looks when filled with the currently documented owned-target runs.
 
 ## How To Use It
 
