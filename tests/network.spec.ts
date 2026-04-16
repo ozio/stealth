@@ -1,12 +1,42 @@
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 import { expect, test } from '@playwright/test'
 import { chromium } from 'playwright'
 
 import { stealth } from '../src/index.js'
+import {
+  buildUserAgentOverride,
+  getDefaultStealthBrandProfile,
+  getDefaultStealthChromeFullVersion,
+  getDefaultStealthPersonaProfile
+} from '../src/stealth/user-agent.js'
 import { startTestServer } from './helpers/test-server.js'
+
+test('default stealth persona profile is explicit about the desktop baseline', () => {
+  const profile = getDefaultStealthPersonaProfile()
+
+  expect(profile.family).toBe('desktop')
+  expect(profile.displayName).toMatch(/Desktop/)
+  expect(profile.id).toBe(
+    getDefaultStealthBrandProfile() === 'chromium'
+      ? 'desktop-chromium'
+      : 'desktop-chrome'
+  )
+})
+
+test('user-agent override classifies Android Chrome as a mobile chrome persona', () => {
+  const override = buildUserAgentOverride(null, {
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'
+  })
+
+  expect(override.personaProfile.id).toBe('mobile-chrome-android')
+  expect(override.personaProfile.family).toBe('mobile')
+  expect(override.personaProfile.browserFamily).toBe('chrome')
+})
 
 test('user-agent override updates headers and client hints on live requests', async () => {
   const server = await startTestServer()
@@ -106,12 +136,24 @@ test('default stealth page exposes modern fullVersionList brands', async () => {
       }
     })
 
-    expect(
-      snapshot.fullVersionList.some(brand => brand.brand === 'Google Chrome')
-    ).toBe(true)
+    expect(snapshot.fullVersionList.some(brand => brand.brand === 'Chromium')).toBe(
+      true
+    )
     expect(
       snapshot.fullVersionList.some(brand => brand.brand === 'HeadlessChrome')
     ).toBe(false)
+    if (getDefaultStealthBrandProfile() === 'chromium') {
+      expect(
+        snapshot.fullVersionList.some(brand => brand.brand === 'Google Chrome')
+      ).toBe(false)
+      expect(
+        snapshot.brands.some(brand => brand.brand === 'Not.A/Brand')
+      ).toBe(true)
+    } else {
+      expect(
+        snapshot.fullVersionList.some(brand => brand.brand === 'Google Chrome')
+      ).toBe(true)
+    }
   } finally {
     await browser.close()
     await server.close()
@@ -142,7 +184,90 @@ test('user-agent override fixes the very first document request headers', async 
     expect(headers['user-agent']).not.toContain('HeadlessChrome')
     expect(headers['accept-language']).toContain('en-US')
     expect(headers['sec-ch-ua']).toContain('Chromium')
-    expect(headers['sec-ch-ua-platform']).toContain('Mac OS X')
+    expect(headers['sec-ch-ua-platform']).toContain('macOS')
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+})
+
+test('default stealth page exposes host-aligned macOS client hints', async () => {
+  test.skip(process.platform !== 'darwin', 'macOS-only host persona check')
+
+  const server = await startTestServer()
+  const browser = await stealth(chromium).launch({ headless: true })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${server.origin}/accept-ch`, { waitUntil: 'domcontentloaded' })
+    await page.waitForTimeout(50)
+
+    const snapshot = await page.evaluate(async origin => {
+      const response = await fetch(`${origin}/headers`, { cache: 'no-store' })
+      const headerSnapshot = await response.json()
+      const uaData = (navigator as Navigator & {
+        userAgentData?: {
+          brands?: Array<{ brand: string; version: string }>
+          architecture?: string
+          platform?: string
+          getHighEntropyValues?: (
+            hints: string[]
+          ) => Promise<{
+            architecture?: string
+            fullVersionList?: Array<{ brand: string; version: string }>
+            platformVersion?: string
+          }>
+        }
+      }).userAgentData
+      const entropy = uaData?.getHighEntropyValues
+        ? await uaData.getHighEntropyValues([
+            'architecture',
+            'fullVersionList',
+            'platformVersion'
+          ])
+        : null
+
+      return {
+        headers: headerSnapshot.headers,
+        userAgent: navigator.userAgent,
+        userAgentData: {
+          brands: uaData?.brands ?? [],
+          platform: uaData?.platform ?? null,
+          architecture: entropy?.architecture ?? null,
+          fullVersionList: entropy?.fullVersionList ?? [],
+          platformVersion: entropy?.platformVersion ?? null
+        }
+      }
+    }, server.origin)
+
+    const headers = normalizeHeaders(snapshot.headers)
+    const expectedPlatformVersion = execFileSync('sw_vers', ['-productVersion'], {
+      encoding: 'utf8'
+    }).trim()
+    const expectedMajorVersion =
+      getDefaultStealthChromeFullVersion()?.split('.')[0] ?? '99'
+
+    expect(headers['sec-ch-ua-platform']).toContain('macOS')
+    expect(snapshot.userAgent).toContain(`Chrome/${expectedMajorVersion}.0.0.0`)
+    expect(snapshot.userAgentData.platform).toBe('macOS')
+    expect(snapshot.userAgentData.architecture).toBe(
+      process.arch === 'arm64' ? 'arm' : 'x86'
+    )
+    expect(snapshot.userAgentData.platformVersion).toBe(expectedPlatformVersion)
+    if (getDefaultStealthBrandProfile() === 'chromium') {
+      expect(snapshot.userAgentData.brands).toEqual([
+        { brand: 'Chromium', version: expectedMajorVersion },
+        { brand: 'Not.A/Brand', version: '8' }
+      ])
+      expect(snapshot.userAgentData.fullVersionList).toEqual([
+        {
+          brand: 'Chromium',
+          version:
+            getDefaultStealthChromeFullVersion() ?? `${expectedMajorVersion}.0.0.0`
+        },
+        { brand: 'Not.A/Brand', version: '8.0.0.0' }
+      ])
+    }
   } finally {
     await browser.close()
     await server.close()

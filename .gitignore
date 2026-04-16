@@ -6,7 +6,7 @@ Thumbs.db
 
 # Dependencies
 node_modules/
-benchmarks/legacy/node_modules/
+experiments/benchmarks/legacy/node_modules/
 
 # Build output
 dist/
@@ -31,12 +31,12 @@ pnpm-debug.log*
 !.env.example
 
 # Generated detector and comparison artifacts
-artifacts/
+experiments/artifacts/
 legacy-check/artifacts/
 
 # Local scratch files
 .tmp-*.json
-scripts/external-benchmark-targets.local.json
+experiments/scripts/external-benchmark-targets.local.json
 
 # Local upstream clone used for reference work
 upstream-puppeteer-extra/

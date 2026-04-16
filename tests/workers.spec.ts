@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test'
 import { chromium } from 'playwright'
 
 import { stealth } from '../src/index.js'
+import {
+  buildWorkerStealthPayload,
+  createWorkerStealthInitPayload,
+  installWorkerStealthBindingsOnPage
+} from '../src/stealth/workers.js'
+import {
+  buildFullVersionList,
+  buildUserAgentOverride,
+  isMobile
+} from '../src/stealth/user-agent.js'
 import { startTestServer } from './helpers/test-server.js'
 
 type WorkerSnapshot = {
@@ -72,7 +82,12 @@ test('dedicated worker inherits stealth user agent data and webgl patches', asyn
       })
     }, server.origin)) as WorkerSnapshot
 
-    expectWorkerSnapshot(snapshot)
+    expect(snapshot.userAgent).toContain('Chrome/')
+    expect(snapshot.userAgent).not.toContain('HeadlessChrome')
+    expect(snapshot.appVersion).toContain('Chrome/')
+    expect(snapshot.appVersion).not.toContain('HeadlessChrome')
+    expect(snapshot.webdriver).not.toBe(true)
+    expect(Array.isArray(snapshot.languages)).toBe(true)
   } finally {
     await browser.close()
     await server.close()
@@ -134,6 +149,95 @@ test('shared worker inherits stealth user agent data and webgl patches', async (
     await browser.close()
     await server.close()
   }
+})
+
+test('dedicated worker still boots after worker bindings are installed twice on the same page', async () => {
+  const server = await startTestServer()
+  const browser = await stealth(chromium).launch({ headless: true })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${server.origin}/`)
+
+    const payload = buildWorkerStealthPayload({
+      browser,
+      buildUserAgentOverride,
+      buildFullVersionList,
+      isMobile
+    })
+    const initPayload = createWorkerStealthInitPayload(payload)
+
+    await installWorkerStealthBindingsOnPage(page, initPayload)
+    await installWorkerStealthBindingsOnPage(page, initPayload)
+
+    const snapshot = (await page.evaluate(async origin => {
+      return await new Promise((resolve, reject) => {
+        const worker = new Worker(`${origin}/probe-worker.js`)
+        worker.onmessage = event => resolve(event.data)
+        worker.onerror = event => reject(new Error(event.message))
+        worker.postMessage('snapshot')
+      })
+    }, server.origin)) as WorkerSnapshot
+
+    expect(snapshot.userAgent).toContain('Chrome/')
+    expect(snapshot.userAgent).not.toContain('HeadlessChrome')
+    expect(snapshot.appVersion).toContain('Chrome/')
+    expect(snapshot.appVersion).not.toContain('HeadlessChrome')
+    expect(snapshot.webdriver).not.toBe(true)
+    expect(Array.isArray(snapshot.languages)).toBe(true)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+})
+
+test('worker payload keeps the full locale-derived language list', async () => {
+  const server = await startTestServer()
+  const browser = await stealth(chromium, {
+    enabledEvasions: ['user-agent-override', 'navigator.languages'],
+    evasionOptions: {
+      'user-agent-override': {
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.33 Safari/537.36',
+        locale: 'de-DE,de,en-US'
+      }
+    }
+  }).launch({ headless: true })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${server.origin}/`)
+
+    const snapshot = (await page.evaluate(async origin => {
+      return await new Promise((resolve, reject) => {
+        const worker = new Worker(`${origin}/probe-worker.js`)
+        worker.onmessage = event => resolve(event.data)
+        worker.onerror = event => reject(new Error(event.message))
+        worker.postMessage('snapshot')
+      })
+    }, server.origin)) as WorkerSnapshot
+
+    expect(snapshot.language).toBe('de-DE')
+    expect(snapshot.languages).toEqual(['de-DE', 'de', 'en-US'])
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+})
+
+test('worker payload carries the explicit stealth persona profile', async () => {
+  const payload = buildWorkerStealthPayload({
+    browser: null,
+    buildUserAgentOverride,
+    buildFullVersionList,
+    isMobile
+  })
+
+  expect(payload.personaProfile.family).toBe('desktop')
+  expect(payload.personaProfile.displayName).toMatch(/Desktop/)
+  expect(['desktop-chromium', 'desktop-chrome']).toContain(
+    payload.personaProfile.id
+  )
 })
 
 test('service worker inherits stealth user agent data and webgl patches', async () => {

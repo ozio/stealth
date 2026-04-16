@@ -1,5 +1,7 @@
 import type { Browser, BrowserContext, Page } from 'playwright'
 
+import { getDefaultStealthLocale, resolveLanguagesFromLocale } from './user-agent.js'
+
 const workerRouteInstalled = new WeakSet<BrowserContext>()
 
 const STEALTH_WRAPPER_PARAM = '__pw_stlth_wrapped'
@@ -28,12 +30,19 @@ type UserAgentOverride = {
   userAgent: string
   platform: string
   userAgentMetadata: UserAgentMetadata
+  personaProfile: {
+    id: string
+    family: string
+    browserFamily: string
+    displayName: string
+  }
 }
 
 export type WorkerStealthPayload = {
   userAgent: string
   platform: string
   languages: string[]
+  personaProfile: UserAgentOverride['personaProfile']
   vendor?: string
   hardwareConcurrency: number
   webglVendor?: string
@@ -112,7 +121,7 @@ export async function installWorkerStealthBindingsOnPage(
 
 export function buildWorkerStealthPayload({
   browser,
-  languages = ['en-US', 'en'],
+  languages = resolveLanguagesFromLocale(getDefaultStealthLocale()),
   hardwareConcurrency = 4,
   deviceMemory = 8,
   vendor,
@@ -143,14 +152,13 @@ export function buildWorkerStealthPayload({
 }): WorkerStealthPayload {
   const override = buildUserAgentOverride(browser, overrideOptions)
   const chromeVersion =
-    override.userAgent.match(/Chrome\/([\d.]+)/)?.[1] ??
-    browser?.version() ??
-    '99.0.0.0'
+    override.userAgentMetadata.fullVersion ?? browser?.version() ?? '99.0.0.0'
 
   return {
     userAgent: override.userAgent,
     platform: override.platform,
     languages,
+    personaProfile: override.personaProfile,
     vendor,
     hardwareConcurrency,
     deviceMemory,
@@ -279,7 +287,19 @@ function installWorkerStealthBindings(initPayload: WorkerStealthInitPayload) {
     Worker?: typeof Worker
     SharedWorker?: typeof SharedWorker
     ServiceWorkerContainer?: typeof ServiceWorkerContainer
+    __pwStealthWorkerBindingsInstalled__?: boolean
   }
+
+  if (globalObject.__pwStealthWorkerBindingsInstalled__) {
+    return
+  }
+
+  Object.defineProperty(globalObject, '__pwStealthWorkerBindingsInstalled__', {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: true
+  })
 
   const getPayloadForKind = (kind: string) =>
     kind === 'worker'

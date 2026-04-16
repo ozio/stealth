@@ -38,8 +38,8 @@ If your change affects detector-facing behavior, include the relevant benchmark 
 
 This repository includes a repeatable benchmark workflow for contributor research:
 
-- [docs/research-loop.md](./docs/research-loop.md)
-- [docs/hypotheses.md](./docs/hypotheses.md)
-- [docs/benchmark-radar.md](./docs/benchmark-radar.md)
+- [experiments/docs/research-loop.md](./experiments/docs/research-loop.md)
+- [experiments/docs/hypotheses.md](./experiments/docs/hypotheses.md)
+- [experiments/docs/benchmark-radar.md](./experiments/docs/benchmark-radar.md)
 
 When proposing a detector-oriented change, prefer one hypothesis at a time and leave enough notes for the next contributor to reproduce the result.

@@ -7,6 +7,29 @@ on:
   pull_request:
 
 jobs:
+  heuristics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run heuristic verification bundle
+        run: npm run verify:heuristics
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30

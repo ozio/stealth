@@ -7,6 +7,7 @@ import {
   buildFullVersionList,
   buildStealthBaseHTTPHeaders,
   buildUserAgentOverride,
+  getDefaultStealthLocale,
   isChromiumBrowser,
   isMobile,
   normalizeHeaderRecord,
@@ -386,7 +387,7 @@ export const navigatorEvasionHandlers = {
   'user-agent-override': {
     defaults: {
       userAgent: null,
-      locale: 'en-US,en',
+      locale: getDefaultStealthLocale(),
       maskLinux: true
     },
     beforeContext(options, browser, evasionOptions) {
@@ -398,11 +399,13 @@ export const navigatorEvasionHandlers = {
 
       return {
         ...options,
-        locale: options.locale ?? String(evasionOptions.locale ?? 'en-US').split(',')[0],
+        locale:
+          options.locale ??
+          String(evasionOptions.locale ?? getDefaultStealthLocale()).split(',')[0],
         userAgent: options.userAgent ?? override.userAgent,
         extraHTTPHeaders: buildStealthBaseHTTPHeaders(
           override,
-          String(evasionOptions.locale ?? 'en-US,en'),
+          String(evasionOptions.locale ?? getDefaultStealthLocale()),
           existingHeaders
         )
       }
@@ -410,7 +413,9 @@ export const navigatorEvasionHandlers = {
     async onContextCreated(context, browser, evasionOptions) {
       const languages = Array.isArray(evasionOptions.languages)
         ? evasionOptions.languages.map(value => String(value))
-        : resolveLanguagesFromLocale(String(evasionOptions.locale ?? 'en-US,en'))
+        : resolveLanguagesFromLocale(
+            String(evasionOptions.locale ?? getDefaultStealthLocale())
+          )
       const payload = buildWorkerStealthPayload({
         browser,
         languages,
